@@ -109,6 +109,16 @@ test('installation checks every payload entry, repairs damaged files, and preser
   assert.equal(sha(await readFile(worker)),manifest.files['worker.py'].hash)
   assert.equal(await readFile(movie,'utf8'),'保留')
 })
+test('source archives and Windows checkouts reproduce the same distribution',()=>{
+  const pack=eol=>archiveOf({
+    'package/LICENSE':Buffer.from('MIT'+eol+'许可'+eol),
+    'voices.lock':Buffer.from('test==1'+eol),
+    'other.bin':Buffer.from([0,10,13,10,255])
+  },'1.0.0')
+  const fromGit=pack('\n')
+  assert.deepEqual(fromGit,pack('\r\n'))
+  assert.equal(fromGit.manifest.files['other.bin'].hash,sha(Buffer.from([0,10,13,10,255])))
+})
 test('bad downloads, traversal and empty runtime files fail closed',async t=>{
   const parent=await temp(t)
   const root=await workspace(parent)

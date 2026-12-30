@@ -17,8 +17,11 @@ export function archiveOf(inputs,version){
   let offset=0
   for(const file of Object.keys(inputs).sort()){
     if(!/^[\w.-]+(?:\/[\w.-]+)*$/.test(file)||file.split('/').some(x=>x==='.'||x==='..'))throw Error('文件名异常 '+file)
-    const data=inputs[file]
-    if(!Buffer.isBuffer(data)||!data.length)throw Error('安装文件无效 '+file)
+    const input=inputs[file]
+    if(!Buffer.isBuffer(input)||!input.length)throw Error('安装文件无效 '+file)
+    // Preserve the two Windows text entries shipped in 1.0.0 across LF-only source checkouts.
+    const data=file==='voices.lock'||file==='package/LICENSE'
+      ?Buffer.from(input.toString('utf8').replace(/\r?\n/g,'\r\n')):input
     const pad=Buffer.alloc((512-data.length%512)%512)
     pieces.push(header(file,data.length),data,pad)
     manifest.files[file]={offset:offset+512,size:data.length,hash:createHash('sha256').update(data).digest('hex')}
