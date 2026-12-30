@@ -19,6 +19,13 @@ await build({...common,entryPoints:['src/client.jsx'],format:'cjs',platform:'bro
 const payload=join(staging,'runtime')
 await mkdir(payload,{recursive:true})
 await cp('icon.svg',join(payload,'icon.svg'))
+await cp('runtime',payload,{recursive:true,filter:src=>!/(?:\.bak-|__pycache__|\.pyc$)/.test(src)})
+for(const file of ['lib','index.js','index.mjs','browsers.json','LICENSE','NOTICE','ThirdPartyNotices.txt','package.json']){
+  await cp(join('node_modules','playwright-core',file),join(payload,'browser',file),{recursive:true})
+}
+await cp('web/index.html',join(payload,'web','index.html'))
+await build({...common,entryPoints:['web/main.tsx'],bundle:true,format:'esm',minify:true,
+  outfile:join(payload,'web','app.js')})
 async function tree(dir){
   const list=[]
   for(const item of await readdir(dir,{withFileTypes:true})){
