@@ -13,7 +13,12 @@ export const home=()=>join(process.env.DSH_HOME||join(homedir(),'.dsh'),'zhapi-f
 export const sha=b=>createHash('sha256').update(b).digest('hex')
 export async function exists(p){try{await access(p);return true}catch{return false}}
 export async function safeDir(dir){
-  await mkdir(dir,{recursive:true})
+  if(!await exists(dir)){
+    const parent=dirname(dir)
+    if(parent===dir)throw Error('工作目录不可用')
+    await safeDir(parent)
+    try{await mkdir(dir)}catch(e){if(e.code!=='EEXIST')throw e}
+  }
   const info=await lstat(dir)
   if(!info.isDirectory()||info.isSymbolicLink()||resolve(await realpath(dir)).toLowerCase()!==resolve(dir).toLowerCase())
     throw Error('请选择本地实体文件夹')
@@ -37,6 +42,8 @@ export async function workspace(directory){
   const root=await safeDir(basename(source)==='扎啤工厂'||await exists(join(source,mark))?source:join(source,'扎啤工厂'))
   const marker=join(root,mark)
   if(await exists(marker)){
+    const info=await lstat(marker)
+    if(!info.isFile()||info.isSymbolicLink()||info.size>4096)throw Error('工作区标记无效')
     const old=JSON.parse(await readFile(marker,'utf8'))
     if(old.app!=='dsh-zhapi-factory'||old.format!==1)throw Error('该目录不是兼容的工厂工作区')
   }else{
@@ -46,14 +53,19 @@ export async function workspace(directory){
   for(const name of ['.factory','待发布','已发布','制作','会话'])await safeDir(join(root,name))
   return root
 }
-export async function deployRuntime(root){
-  const packed=await readFile(join(lib,'manifest.json'))
+export async function deployRuntime(root,bundle=lib){
+  const packed=await readFile(join(bundle,'manifest.json'))
   const manifest=JSON.parse(packed)
+  const archive=await readFile(join(bundle,'runtime.tar.gz'))
+  if(sha(archive)!==manifest.sha256)throw Error('插件资源校验失败，请重新安装')
+  const data=await unzip(archive,{maxOutputLength:48*1024*1024})
   const parent=await safeDir(join(root,'.factory','runtime'))
   const dir=await safeDir(join(parent,sha(packed).slice(0,16)))
-  for(const [file,digest] of Object.entries(manifest.files)){
-    if(file.split('/').some(x=>!x||x==='.'||x==='..'||/[\\:]/.test(x)))throw Error('安装清单无效')
-    const dest=join(dir,file),src=join(lib,'runtime',file)
+  for(const [file,{offset,size,hash:digest}] of Object.entries(manifest.files)){
+    if(file.split('/').some(x=>!x||x==='.'||x==='..'||/[\\:]/.test(x))||
+       !Number.isSafeInteger(offset)||!Number.isSafeInteger(size)||offset<512||size<1||offset+size>data.length)
+      throw Error('安装清单无效')
+    const dest=join(dir,file)
     let folder=dir
     for(const part of file.split('/').slice(0,-1))folder=await safeDir(join(folder,part))
     if(await exists(dest)){
@@ -61,7 +73,7 @@ export async function deployRuntime(root){
       if(!info.isFile()||info.isSymbolicLink())throw Error('运行目录存在链接')
       if(sha(await readFile(dest))===digest)continue
     }
-    const bytes=await readFile(src)
+    const bytes=data.subarray(offset,offset+size)
     if(sha(bytes)!==digest)throw Error('安装包校验失败，请重新安装插件')
     await atomic(dest,bytes)
   }

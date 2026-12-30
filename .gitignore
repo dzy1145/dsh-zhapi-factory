@@ -3,7 +3,11 @@ bin/
 obj/
 publish/
 dist/
-lib/
+/lib/*
+!/lib/index.js
+!/lib/client.js
+!/lib/manifest.json
+!/lib/runtime.tar.gz
 build/
 *.log
 *.user

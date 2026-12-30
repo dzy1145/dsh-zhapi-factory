@@ -1,0 +1,4 @@
+* text=auto eol=lf
+/lib/runtime.tar.gz binary linguist-generated
+/lib/*.js text eol=lf linguist-generated
+/lib/manifest.json text eol=lf linguist-generated

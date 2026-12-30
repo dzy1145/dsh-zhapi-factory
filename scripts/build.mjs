@@ -2,7 +2,9 @@ import {build} from 'esbuild'
 import {readFile,writeFile,mkdir,cp,rename,readdir,stat} from 'node:fs/promises'
 import {join,dirname,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {createHash,randomUUID} from 'node:crypto'
+import {randomUUID} from 'node:crypto'
+import {archiveOf} from './archive.mjs'
+import {notices} from './notices.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(root)
@@ -21,10 +23,14 @@ await mkdir(payload,{recursive:true})
 await cp('icon.svg',join(payload,'icon.svg'))
 await cp('runtime',payload,{recursive:true,filter:src=>!/(?:\.bak-|__pycache__|\.pyc$)/.test(src)})
 for(const file of ['lib','index.js','index.mjs','browsers.json','LICENSE','NOTICE','ThirdPartyNotices.txt','package.json']){
-  await cp(join('node_modules','playwright-core',file),join(payload,'browser',file),{recursive:true})
+  await cp(join('node_modules','playwright-core',file),join(payload,'browser',file),{
+    recursive:true,filter:src=>!/[\\/]lib[\\/](?:tools|vite)(?:[\\/]|$)/.test(src)
+  })
 }
 await cp('web/index.html',join(payload,'web','index.html'))
-await build({...common,entryPoints:['web/main.tsx'],bundle:true,format:'esm',minify:true,
+const scene=await build({...common,metafile:true,entryPoints:['scene/film.js'],format:'iife',platform:'browser',minify:true,
+  outfile:join(payload,'studio.js')})
+const web=await build({...common,metafile:true,entryPoints:['web/main.tsx'],bundle:true,format:'esm',minify:true,
   outfile:join(payload,'web','app.js')})
 async function tree(dir){
   const list=[]
@@ -35,11 +41,11 @@ async function tree(dir){
   }
   return list.sort()
 }
-const manifest={version:pkg.version,files:{}}
-for(const file of await tree(payload)){
-  const data=await readFile(join(payload,file))
-  manifest.files[file]=createHash('sha256').update(data).digest('hex')
-}
+await notices([scene,web])
+const inputs={}
+for(const file of await tree(payload))inputs[file]=await readFile(join(payload,file))
+const {archive,manifest}=archiveOf(inputs,pkg.version)
+await writeFile(join(staging,'runtime.tar.gz'),archive)
 await writeFile(join(staging,'manifest.json'),JSON.stringify(manifest,null,2)+'\n')
 for(const name of ['client.js','index.js','manifest.json']){
   if((await stat(join(staging,name))).size<100)throw Error(name+' 构建不完整')
