@@ -1,0 +1,42 @@
+import {build} from 'esbuild'
+import {readFile,writeFile,mkdir,cp,rename,readdir,stat} from 'node:fs/promises'
+import {join,dirname,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {createHash,randomUUID} from 'node:crypto'
+
+const root=fileURLToPath(new URL('../',import.meta.url))
+process.chdir(root)
+const pkg=JSON.parse(await readFile('package.json','utf8'))
+const staging=resolve('.tmp','build-'+randomUUID())
+await mkdir(staging,{recursive:true})
+const common={bundle:true,charset:'utf8',legalComments:'eof',target:'es2022',
+  define:{'process.env.NODE_ENV':'"production"',__VERSION__:JSON.stringify(pkg.version)}}
+await build({...common,entryPoints:['src/index.mjs'],format:'esm',platform:'node',outfile:join(staging,'index.js')})
+await build({...common,entryPoints:['src/client.jsx'],format:'cjs',platform:'browser',jsx:'automatic',
+  external:['react','react/jsx-runtime'],outfile:join(staging,'client.js'),
+  banner:{js:'window.__ModuleLoader__.load({id:'+JSON.stringify(pkg.name)+',factory:(require)=>{const module={exports:{}};const exports=module.exports;'},
+  footer:{js:'return module.exports;}});'}})
+const payload=join(staging,'runtime')
+await mkdir(payload,{recursive:true})
+await cp('icon.svg',join(payload,'icon.svg'))
+async function tree(dir){
+  const list=[]
+  for(const item of await readdir(dir,{withFileTypes:true})){
+    if(item.isSymbolicLink())throw Error('构建目录中不允许链接')
+    if(item.isDirectory())list.push(...(await tree(join(dir,item.name))).map(x=>item.name+'/'+x))
+    else list.push(item.name)
+  }
+  return list.sort()
+}
+const manifest={version:pkg.version,files:{}}
+for(const file of await tree(payload)){
+  const data=await readFile(join(payload,file))
+  manifest.files[file]=createHash('sha256').update(data).digest('hex')
+}
+await writeFile(join(staging,'manifest.json'),JSON.stringify(manifest,null,2)+'\n')
+for(const name of ['client.js','index.js','manifest.json']){
+  if((await stat(join(staging,name))).size<100)throw Error(name+' 构建不完整')
+}
+try{await rename('lib',join(dirname(staging),'old-'+randomUUID()))}catch(e){if(e.code!=='ENOENT')throw e}
+await rename(staging,'lib')
+console.log(pkg.name,pkg.version,Object.keys(manifest.files).length,'个运行文件')

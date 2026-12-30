@@ -1,0 +1,70 @@
+{
+  "name": "dsh-zhapi-factory",
+  "version": "1.0.0",
+  "description": "扎啤工厂 · DeepSeek Harness 内的竖屏故事动画工作台，从剧本审阅到多账号发布。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "author": "dzy1145",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dzy1145/dsh-zhapi-factory.git"
+  },
+  "homepage": "https://github.com/dzy1145/dsh-zhapi-factory",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "video",
+    "animation",
+    "douyin",
+    "扎啤工厂"
+  ],
+  "files": [
+    "lib",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY.md"
+  ],
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.4.0-rc.1 <0.5.0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@base-ui/react": "1.10.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@xyflow/react": "12.12.1",
+    "esbuild": "0.27.7",
+    "lucide-react": "0.577.0",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sonner": "2.0.8",
+    "three": "0.188.0",
+    "typescript": "5.9.3"
+  }
+}
