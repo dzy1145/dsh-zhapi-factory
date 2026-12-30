@@ -202,6 +202,14 @@ function App(){
     return()=>{cancel.abort();clearInterval(interval)}
   },[rendering,stopped])
   const latest=useRef(-1)
+  useEffect(()=>{
+    if(!panel||!['node','add','batch'].includes(panel.kind))return
+    const ctrl=new AbortController()
+    const reload=()=>{void api('meta',undefined,ctrl.signal).then(setMeta).catch(()=>{})}
+    reload()
+    const timer=setInterval(reload,4500)
+    return()=>{ctrl.abort();clearInterval(timer)}
+  },[panel])
   const lock=useRef(false)
   const account=useRef('')
   const sync=useCallback((s:State)=>{

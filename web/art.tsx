@@ -97,17 +97,50 @@ function Slate(){
     <circle cx="29" cy="32" r="2" fill="currentColor"/>
   </g>
 }
+function Suitcase(){
+  return <g transform="rotate(-7 64 50)">
+    <path d="M47 32V19q0-6 6-6h22q6 0 6 6v13h-7V21H54v11Z" fill="#efb871"/>
+    <rect x="21" y="29" width="87" height="52" rx="10" fill="#79a8b9"/>
+    <rect x="21" y="27" width="82" height="49" rx="9" fill="#afd3d7"/>
+    <path d="M33 32h38M26 40v16" stroke="#eaf6ec"/>
+    <path d="M36 27h8v49h-8zm45 0h8v49h-8z" fill="#efb871"/>
+    <path d="M35 47h10v9H35zm45 0h10v9H80z" fill="#fff2c8"/>
+    <circle cx="62" cy="49" r="11" fill="#f9f2de"/>
+    <path d="m55 52 5-6 3 3 4-4 3 7Z" fill="#659d93" strokeWidth="1.4"/>
+    <path d="M31 82v4h8v-4m50 0v4h8v-4" fill="#537e86"/>
+  </g>
+}
+function Umbrella(){
+  return <g transform="rotate(12 64 51)">
+    <path d="M64 12v63c0 16 20 15 20 1" strokeWidth="5"/>
+    <path d="M64 12v63c0 16 20 15 20 1" stroke="#ffe4a3" strokeWidth="2"/>
+    <path d="M17 57c4-52 89-57 94 0q-13-12-24 0-11-12-23 0-12-12-24 0-9-12-23 0Z" fill="#7eabd9"/>
+    <path d="M40 57q2-28 24-40v40q-12-12-24 0Zm47 0q-2-28-23-40c25 0 44 16 47 40q-13-12-24 0Z" fill="#bad9e9"/>
+    <path d="m27 21-2 7m17-19-2 7m53-7-2 7m15 6-2 7M33 66l-2 6m65-10-2 6" strokeWidth="3" stroke="#729db8"/>
+  </g>
+}
+function Book(){
+  return <g transform="rotate(-8 65 50)">
+    <path d="M15 26H115V79Q88 72 65 81q-24-8-50-1Z" fill="#c08861"/>
+    <path d="M19 21q24-9 46 4 20-11 46-4v53q-24-8-46 4-24-11-46-4Z" fill="#fffae7"/>
+    <path d="M65 25v53M30 33q14-4 25 1M30 44q14-4 25 1M30 55q12-4 18 0M75 51q12-6 25-4M75 62q12-5 25-4" strokeWidth="2" opacity=".66"/>
+    <path d="M87 18v26l7-5 6 4V18Z" fill="#e48378"/>
+  </g>
+}
 const motifs = [
+  {pattern:/雨|伞|天气|云朵|雪花/,draw:Umbrella,tint:'#deedf5',ink:'#425f77'},
+  {pattern:/手提箱|行李|车站|班车|车票|旅行|失物|乘客|火车|列车/,draw:Suitcase,tint:'#e6f1ec',ink:'#415b5b'},
+  {pattern:/书店|书本|图书|日记|故事|作业|考试|学校|教室|课本/,draw:Book,tint:'#f4e7df',ink:'#76503b'},
   {pattern:/房子|住宅|房租|家具|沙发/,draw:Couch,tint:'#f8e8d9',ink:'#805136'},
-  {pattern:/喇叭|说话|听见|声音|名字|撒谎/,draw:Loudspeaker,tint:'#e0f0ea',ink:'#335e59'},
+  {pattern:/喇叭|说话|听见|声音|名字|撒谎|说谎|广播/,draw:Loudspeaker,tint:'#e0f0ea',ink:'#335e59'},
   {pattern:/发梢|头发|剪|理发|记忆/,draw:Cut,tint:'#eee8f4',ink:'#654c66'},
   {pattern:/出生|怀孕|婴儿|家长|小孩/,draw:Bottle,tint:'#f5e6e5',ink:'#705341'},
   {pattern:/银行|富豪|存款|钱|金库|钻石/,draw:Vault,tint:'#e4ecf5',ink:'#435a6b'},
-  {pattern:/时间|小时|分钟|昨天|未来|明天|年龄/,draw:ClockFace,tint:'#f6efd8',ink:'#70523b'},
-  {pattern:/./,draw:Slate,tint:'#e7eee8',ink:'#31514c'}
+  {pattern:/时间|小时|分钟|昨天|未来|明天|年龄|秒针|闹钟|时钟|星期|迟到|日历|假期/,draw:ClockFace,tint:'#f6efd8',ink:'#70523b'}
 ]
 export function Art({story}:{story:Story}){
-  const chosen = motifs.find(m=>m.pattern.test(story.title+' '+story.rule))??motifs[6]
+  const chosen = motifs.find(m=>m.pattern.test(story.title))??motifs.find(m=>m.pattern.test(story.rule))??
+    {draw:Slate,tint:'#e7eee8',ink:'#31514c'}
   const Draw=chosen.draw
   return <div className="art" aria-hidden="true" style={{color:chosen.ink,backgroundColor:chosen.tint}}>
     <svg viewBox="0 0 132 104" fill="none">

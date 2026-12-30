@@ -168,7 +168,7 @@ def configure(state, n, data):
             n[k] = data[k]
     if n["role"] in PROMPTS:
         if "model" in data:
-            required(data["model"] in MODELS[n["provider"]], "模型不可用")
+            required(data["model"] == n["model"] or data["model"] in MODELS[n["provider"]], "模型不可用")
             n["model"] = data["model"]
         if "effort" in data:
             required(data["effort"] in EFFORTS, "推理强度无效")

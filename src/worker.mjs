@@ -4,7 +4,7 @@ import {request} from 'node:http'
 import {randomBytes} from 'node:crypto'
 import {join} from 'node:path'
 import {childEnv} from './paths.mjs'
-import {answer,catalog} from './model.mjs'
+import {answer,catalog,resolveModel} from './model.mjs'
 
 export async function launch({dir,root,runtime,llm,signal,onExit}){
   const pass=randomBytes(32).toString('hex')
@@ -61,14 +61,26 @@ export async function launch({dir,root,runtime,llm,signal,onExit}){
       }finally{pending.delete(ticket)}
     })
   })
+  // A slow model directory must not prevent opening local production and the film library.
+  let epoch=0
+  async function refresh(){
+    const current=++epoch
+    try{
+      const routes=await catalog(llm)
+      if(!stop&&current===epoch){
+        const pick=routes.length?resolveModel(routes,'自动').key:''
+        send({kind:'models',models:routes.map(x=>x.key),pick})
+      }
+    }catch{/* Retain the previous selection while DSH is reconnecting. */}
+  }
   try{
-    const routes=await catalog(llm)
     signal.throwIfAborted()
-    send({pass,root,runtime,models:routes.map(x=>x.key)})
+    send({pass,root,runtime})
+    void refresh()
     await ready
   }catch(e){finish();throw e}
   return {
-    root,finish,
+    root,finish,refresh,
     async canSwitch(){
       const r=await fetch(addr+'/internal/idle',{headers:{'X-Zhapi-Host':pass},signal:AbortSignal.timeout(4000)})
       if(!r.ok)return false

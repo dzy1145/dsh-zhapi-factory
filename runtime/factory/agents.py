@@ -16,6 +16,7 @@ ROOT = Path(os.environ["ZHAPI_ROOT"])
 CODE = Path(__file__).resolve().parents[1]
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
 MODELS = {"dsh": ["自动"]}
+DEFAULT_MODEL = ""
 BIN = {}
 PENDING = {}
 LOCK = threading.Lock()

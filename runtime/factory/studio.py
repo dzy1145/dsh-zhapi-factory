@@ -76,9 +76,10 @@ def split_lines(text):
 
 
 def detect(data, text, default):
-    for key, terms in data.items():
-        if key != "无" and key in text:
-            return key
+    # A late location/action usually describes the destination or the payoff.
+    keys = [key for key in data if key != "无" and key in text]
+    if keys:
+        return max(keys, key=lambda key: (len(key), text.rfind(key)))
     # Prefer a long literal match to a single ambiguous verb or noun.
     best = (0, default)
     for key, terms in data.items():
@@ -181,6 +182,30 @@ def captions(start, end, text):
         cursor=at
 
 
+def subtitle_file(subtitles):
+    return "\n\n".join(f"{i+1}\n{stamp(x['start'])} --> {stamp(x['end'])}\n{x['text']}"
+                       for i, x in enumerate(subtitles)) + "\n"
+
+
+def check_plan(plan, approved, subtitles):
+    parts = split_lines(approved["narration"])
+    shots, frames = plan["parts"], plan["frames"]
+    if (plan["story"] != approved or [s["text"] for s in shots] != parts or plan["fps"] != 24
+            or type(frames) is not int or not 12 <= frames <= 5760 or len(plan["volume"]) != frames):
+        raise Issue("分镜与批准的剧本不一致")
+    cursor, expected = 0, []
+    for s in shots:
+        if (type(s["end"]) is not int or s["start"] != cursor or not cursor < s["end"] <= frames
+                or any(s.get(k) not in choices for k, choices in CODEBOOK.items())):
+            raise Issue("分镜的时间或场景参数无效")
+        expected.extend(captions(cursor, s["end"], s["text"]))
+        cursor = s["end"]
+    if cursor != frames:
+        raise Issue("分镜没有覆盖完整旁白")
+    if not expected or plan["captions"] != expected or subtitle_file(expected) != subtitles:
+        raise Issue("字幕与批准的旁白不一致")
+
+
 def produce(root, card, node, invoke, progress, stop):
     folder = clip_path(root, card)
     folder.mkdir(exist_ok=True)
@@ -202,9 +227,10 @@ def produce(root, card, node, invoke, progress, stop):
     frames = timeline[-1]
     plan = dict(story=card["story"], parts=scenes, captions=subtitles, volume=levels, frames=frames,
                 quality=node["quality"], director=node["director"], voice=node["voice"], fps=24)
+    subtitle_text = subtitle_file(subtitles)
+    check_plan(plan, card["story"], subtitle_text)
     save_text(inside(folder, "分镜.json"), packed(plan))
-    save_text(inside(folder, "字幕.srt"), "\n\n".join(f"{i+1}\n{stamp(x['start'])} --> {stamp(x['end'])}\n{x['text']}"
-                                                   for i,x in enumerate(subtitles))+"\n")
+    save_text(inside(folder, "字幕.srt"), subtitle_text)
     check(stop)
     progress("渲染 1080 × 1920")
     with Pipe([executable("node"), str(CODE/"render.mjs")], CODE, 14400, stop) as proc:

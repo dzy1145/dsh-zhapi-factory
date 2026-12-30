@@ -110,11 +110,11 @@ class Media:
         if not film.is_file():
             raise Issue("没有找到本集的高清竖屏成片")
         plan = json.loads(inside(folder, "分镜.json").read_text("utf-8"))
-        speech = card["story"]["narration"]
-        if plan["story"] != card["story"] or "".join(t["text"] for t in plan["parts"]) != speech:
-            raise Issue("分镜与批准的剧本不一致")
-        if not inside(folder, "字幕.srt").is_file():
+        from .studio import check_plan
+        subs = inside(folder, "字幕.srt")
+        if not subs.is_file():
             raise Issue("未找到字幕")
+        check_plan(plan, card["story"], subs.read_text("utf-8"))
         info = json.loads(run([executable("ffprobe"), "-v", "error", "-show_streams", "-show_format",
                                "-of", "json", str(film)], folder))
         v = next((x for x in info["streams"] if x["codec_type"] == "video"), {})

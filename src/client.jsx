@@ -24,7 +24,7 @@ function Panel({pick}){
   const [switching,switchTo]=useState(false)
   useEffect(()=>{
     let alive=true
-    query('/status').then(x=>{if(alive)update(x)}).catch(e=>{if(alive)warn(e.message)})
+    query('/status').then(x=>{if(alive){update(x);if(x.ready&&x.failure)switchTo(true)}}).catch(e=>{if(alive)warn(e.message)})
     function message(e){
       if(e.origin===location.origin&&e.data?.kind==='zhapi:workspace'&&
         e.source===document.querySelector('iframe[data-zhapi-frame]')?.contentWindow)switchTo(true)
@@ -35,7 +35,9 @@ function Panel({pick}){
   useEffect(()=>{
     if(!state?.loading)return
     let active=true
-    const job=setTimeout(()=>query('/status').then(v=>{if(active)update(v)}).catch(e=>{if(active)warn(e.message)}),650)
+    const job=setTimeout(()=>query('/status').then(v=>{
+      if(active){update(v);if(v.ready&&v.failure)switchTo(true)}
+    }).catch(e=>{if(active)warn(e.message)}),650)
     return()=>{active=false;clearTimeout(job)}
   },[state])
   async function choose(value){
@@ -45,7 +47,7 @@ function Panel({pick}){
       if(target===null)return
       if(typeof target!=='string'||!target.trim())throw Error('请选择本机文件夹')
       const next=await query('/deploy',{directory:target.trim()})
-      update(next);switchTo(false)
+      update(next);switchTo(!!(next.ready&&next.failure))
     }catch(e){warn(e.message);edit(true)}
     finally{setBusy(false)}
   }
@@ -65,7 +67,7 @@ function Panel({pick}){
         {custom&&<input autoFocus aria-label="目录路径" value={path} onChange={e=>setPath(e.target.value)} placeholder="本机目录"
           style={{width:'100%',border:'1px solid #c9d9ce',background:'#fff',color:'#1b372d',padding:12,borderRadius:10}}/>}
         <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',justifyContent:'center'}}>
-          {switching&&<button style={{...button,background:'white',color:'#375346'}} onClick={()=>switchTo(false)}>返回工厂</button>}
+          {switching&&<button style={{...button,background:'white',color:'#375346'}} onClick={()=>{warn('');switchTo(false)}}>返回工厂</button>}
           {state?.root&&!switching&&<button style={{...button,background:'white',color:'#375346'}} onClick={()=>choose(state.root)}>重试</button>}
           <button style={button} onClick={()=>choose(custom?path:undefined)}>{custom?'部署到此目录':switching?'切换目录':'选择目录'}</button>
         </div>

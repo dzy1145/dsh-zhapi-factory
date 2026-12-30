@@ -30,10 +30,14 @@ async function body(req){
   return Buffer.concat(parts)
 }
 export function apply(ctx){
+  let updateModels=()=>{}
+  ctx.on('llm/models-updated',()=>updateModels())
+  ctx.on('llm/adapters-updated',()=>updateModels())
   ctx.effect(()=>{
     const options=join(home(),'workspace.json')
     const life=new AbortController()
     let loaded=null,loading=true,phase='正在恢复工作区',failure='',root=''
+    updateModels=()=>{void loaded?.refresh()}
     const status=()=>({root,loading,phase,ready:!!loaded&&!loading,failure})
     const start=async target=>{
       loading=true;failure=''
@@ -47,7 +51,8 @@ export function apply(ctx){
         const dir=await deployRuntime(next)
         life.signal.throwIfAborted()
         phase='连接 DSH 模型'
-        const worker=await launch({dir,root:next,runtime,llm:ctx.llm,signal:life.signal,onExit:()=>{
+        let worker
+        worker=await launch({dir,root:next,runtime,llm:ctx.llm,signal:life.signal,onExit:()=>{
           if(loaded===worker){loaded=null;failure='工作进程已停止'}
         }})
         try{
@@ -78,7 +83,6 @@ export function apply(ctx){
           if(path==='/deploy'&&req.method==='POST'){
             const data=JSON.parse((await body(req)).toString())
             if(loading)return send(res,409,{error:'正在恢复工作区'})
-            if(loaded&&!await loaded.canSwitch())return send(res,409,{error:'有在途任务，当前工作区无法切换'})
             void start(data.directory)
             return send(res,202,status())
           }
@@ -93,6 +97,6 @@ export function apply(ctx){
         send(res,404,{error:'路径不存在'})
       }catch{if(!res.headersSent)send(res,400,{error:'本机请求无效'})}
     }})
-    return ()=>{dispose();life.abort();loaded?.finish()}
+    return ()=>{updateModels=()=>{};dispose();life.abort();loaded?.finish()}
   },'zhapi: 本机工作区')
 }

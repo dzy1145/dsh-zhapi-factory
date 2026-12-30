@@ -17,7 +17,6 @@ def main():
     os.environ["ZHAPI_ROOT"] = str(root)
     from factory import agents
     agents.BIN.update(boot["runtime"])
-    agents.MODELS["dsh"] += list(dict.fromkeys(boot.get("models", ())))
     from factory.server import Server
     from factory.media import inside
     with inside(root, ".factory", "owner.lock").open("a+b") as lock:
@@ -34,7 +33,12 @@ def main():
             agents.emit(kind="ready", port=server.server_port)
             try:
                 for line in sys.stdin:
-                    agents.respond(json.loads(line))
+                    msg = json.loads(line)
+                    if msg.get("kind") == "models":
+                        agents.MODELS["dsh"] = ["自动", *dict.fromkeys(msg["models"])]
+                        agents.DEFAULT_MODEL = msg["pick"]
+                    else:
+                        agents.respond(msg)
             finally:
                 server.shutdown()
                 engine = server.engine

@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from . import agents
 from .agents import CODE, FLAGS, MODELS, Issue, clean_error, executable, packed
 from .engine import Factory
 from .graph import EFFORTS, PROMPTS, ROLES, SUCCESSORS, card, required
@@ -167,7 +168,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(engine.progress())
             elif path == "/api/meta":
                 base = engine.media.root
-                self.reply({"providers": MODELS, "efforts": EFFORTS, "prompts": PROMPTS, "roles": ROLES,
+                self.reply({"providers": MODELS, "automatic": agents.DEFAULT_MODEL, "efforts": EFFORTS,
+                            "prompts": PROMPTS, "roles": ROLES,
                             "successors": SUCCESSORS, "folders": {"out": str(base / OUTPUT), "archive": str(base / ARCHIVE)},
                             "root": str(base), "free": shutil.disk_usage(base).free})
             elif path.startswith(("/movie/", "/poster/")):

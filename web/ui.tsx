@@ -40,7 +40,7 @@ export type State = {
   events:{id:string; time:number; text:string; kind:string; card?:string}[]
 }
 export type Meta = {
-  roles:Record<Role,string>; successors:Record<Role,Role[]>; providers:Record<Provider,string[]>
+  roles:Record<Role,string>; successors:Record<Role,Role[]>; providers:Record<Provider,string[]>; automatic:string
   efforts:string[]; prompts:Record<string,string>; folders:Record<'out'|'archive', string>; free:number; root:string
 }
 export type Tab = 'work'|'queue'|'library'|'likes'|'publish'

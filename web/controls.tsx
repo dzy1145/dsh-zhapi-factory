@@ -4,7 +4,7 @@ import {ArrowRight, ChevronRight, CircleDot, FolderOpen, Heart, Link2, LoaderCir
 import {toast} from 'sonner'
 import type {Provider, Role, Station, Wire} from './ui'
 import {Chip, Choice, Clock, CopyText, Empty, Field, folder, formatDate, getNode, IconButton,
-  modelText, PanelFrame, Submit, Toggle, useControl} from './ui'
+  PanelFrame, Submit, Toggle, useControl} from './ui'
 import {StationIcon} from './flow'
 import {PublishNode} from './publishing'
 
@@ -14,7 +14,10 @@ function NumberInput({value,set,min,max,label}:{value:number;set:(v:number)=>voi
 }
 function ModelSelector({provider,model,update}:{provider:Provider;model:string;update:(a:Partial<Station>)=>void}){
   const {meta}=useControl()
-  return <Field title="DSH 模型"><Choice label="DSH 模型" value={model} options={meta.providers[provider].map(m=>[m,m])}
+  const models=meta.providers[provider]
+  const options:Option[]=models.map(m=>[m,m==='自动'?'自动 · '+(meta.automatic||'未连接'):m])
+  if(!models.includes(model))options.push([model,model+' · 未连接'])
+  return <Field title="DSH 模型"><Choice label="DSH 模型" value={model} options={options}
       onChange={model=>update({model})}/></Field>
 }
 function StudioControls({n,update}:{n:Partial<Station>;update:(a:Partial<Station>)=>void}){
@@ -27,22 +30,24 @@ function StudioControls({n,update}:{n:Partial<Station>;update:(a:Partial<Station
   </>
 }
 export function Compose({id}:{id?:string}){
-  const {state,apply,open}=useControl()
+  const {state,meta,apply,open}=useControl()
   const writers=state.nodes.filter(x=>x.role==='writer')
   const [picked,setId]=useState(id||writers.find(n=>!state.jobs[n.id]&&n.enabled)?.id||writers[0]?.id)
   const selected=writers.find(n=>n.id===picked)
   const [amt,change]=useState(selected?.count||5)
   const [topic,setTopic]=useState('')
   const busy=state.jobs[picked]
+  const available=(n:Station)=>n.model==='自动'?meta.automatic:meta.providers.dsh.includes(n.model||'')?n.model:''
+  const offline=!!selected&&!available(selected)
   async function submit(){
     if(await apply({action:'generate',id:picked,count:amt,topic},'已开始创作'))open(null)
   }
   return <PanelFrame small title="批量创作" submit={submit}
-    footer={selected?<><span className="muted">{busy?'会话忙碌':selected.enabled?selected.min+'–'+selected.max+' 字 / 篇':'已暂停'}</span><div className="grow"/>
-      <button className="btn primary" type="submit" disabled={!selected.enabled||!!busy||!selected.initialized}><Sparkles size={16}/>创作 {amt||''} 篇</button></>:
+    footer={selected?<><span className="muted">{busy?'会话忙碌':offline?'DSH 模型未连接':selected.enabled?selected.min+'–'+selected.max+' 字 / 篇':'已暂停'}</span><div className="grow"/>
+      <button className="btn primary" type="submit" disabled={offline||!selected.enabled||!!busy||!selected.initialized}><Sparkles size={16}/>创作 {amt||''} 篇</button></>:
       <button type="button" className="btn primary" onClick={()=>open({kind:'add'})}><Plus size={16}/>添加节点</button>}>
     {selected?<><Field title="编剧会话" aux={<button type="button" className="link" onClick={()=>open({kind:'node',id:picked})}>参数</button>}>
-      <Choice label="编剧会话" value={picked} options={writers.map(n=>[n.id,n.name+' · '+modelText(n)])}
+      <Choice label="编剧会话" value={picked} options={writers.map(n=>[n.id,n.name+' · '+(available(n)||'未连接')])}
         onChange={id=>{setId(id);change(getNode(state,id)?.count||5)}}/></Field>
       <Field title="篇数">
         <div className="count-pick">{[1,3,5,8,10].map(num=><button key={num} type="button" aria-pressed={amt===num}
