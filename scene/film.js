@@ -90,7 +90,7 @@ function frameCamera(shot,u,t){
     if(shot.prop==='伞'||shot.prop==='气球'){h=4.45;cy=1.714;tx+=.116}
   }
   if(two){h=5.262;cy=1.115;tx=0;tz=.133;angle=.143*(1-2*u)}
-  if(large&&!two){h=5.06;cy=1.247;tx=0;tz=.315;angle=-.081+.141*u}
+  if(large&&!two){h=5.54;cy=1.247;tx=.067;tz=.315;angle=-.081+.141*u}
   if(/落下|掉下|从天而降/.test(shot.text)){h=5.079;cy=1.627;tx=.107;tz=.26;angle=-.15+.129*u}
   if(['跳','庆祝','跳舞'].includes(shot.action)){h=Math.max(5.017,h);cy=1.487}
   if(shot.action==='摔倒'){

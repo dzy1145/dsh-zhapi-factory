@@ -1,5 +1,4 @@
 import {T,make,box,ball,bar,cyl,ring,disc,sign,contact,bake,PI,TAU} from './kit.js'
-import {clock} from './props.js'
 const ivory=0xfff0cd,white=0xfffcf2,teal=0x267f7b,wood=0xae6844,ink=0x244458,sky=0x8ed1dd,
   corn=0xffc453,red=0xd95b48,green=0x5b9e5a,leaf=0x92c952,glass=0x6199a8,iron=0x35525b
 const streets=['街道','广场','公园','车站']
@@ -200,7 +199,13 @@ function room(g,place){
     box(g,sky,-.875,2.866,-3.463,1.318,1.364,.083)
     disc(g,corn,-.615,3.105,-3.399,.281)
     box(g,teal,-.883,2.529,-3.383,1.319,.609,.067)
-    const alarm=make(g,.922,2.925,-3.519);alarm.scale.setScalar(1.626);clock(alarm)
+    // A wall shelf with books, clear of the foreground prop silhouette.
+    box(g,wood,1.552,2.723,-3.507,1.62,.096,.32,.029)
+    for(let i=0;i<5;i++){
+      const high=[.43,.62,.51,.48,.59][i],x=1.118+i*.155
+      box(g,[ink,teal,corn,ivory,red][i],x,2.773+high/2,-3.507,.148,high,.239,.009)
+      box(g,ivory,x,2.847,-3.376,.138,.025,.011)
+    }
   }else if(shop){
     for(const x of [-2.365,0,2.365])shelves(g,x,-3.146,true)
     box(g,red,0,3.318,-3.057,6.919,.705,.367)
