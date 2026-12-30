@@ -1,0 +1,266 @@
+{
+  "version": "1.0.0",
+  "files": {
+    "browser/LICENSE": {
+      "offset": 512,
+      "size": 11601,
+      "hash": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb"
+    },
+    "browser/NOTICE": {
+      "offset": 12800,
+      "size": 254,
+      "hash": "6d602191187b35b9b01d2cffa01c8469c2c8d9de8a96f1bf868e0f264f51c81d"
+    },
+    "browser/ThirdPartyNotices.txt": {
+      "offset": 13824,
+      "size": 676,
+      "hash": "a549d329bad8806fe279f0ecae0fc0270dec7e7c2dc8ec10f90e394f7c32b144"
+    },
+    "browser/browsers.json": {
+      "offset": 15360,
+      "size": 1199,
+      "hash": "d70d76f8d6962534df5511563dc88340e0e88d47482d525e2dbee2430f9a403a"
+    },
+    "browser/index.js": {
+      "offset": 17408,
+      "size": 697,
+      "hash": "a58fb2cec4293e7dcf73c58a179898a4f3986666451a19da4e731fa3af63265b"
+    },
+    "browser/index.mjs": {
+      "offset": 18944,
+      "size": 1063,
+      "hash": "3d36e2132d3c8b62397d23f0bb4177336aaee503203ae2a2c90fbeb5bf3317dd"
+    },
+    "browser/lib/bootstrap.js": {
+      "offset": 20992,
+      "size": 5739,
+      "hash": "39dd64cc9472275d1b25c170fefa2a98353bcca598b741788faac2e6e15fc737"
+    },
+    "browser/lib/coreBundle.js": {
+      "offset": 27648,
+      "size": 3661327,
+      "hash": "25ccfd330316c795011c727fbdf4b1ebef6d63eb1f2fa02759c7e45eff94f873"
+    },
+    "browser/lib/entry/cliDaemon.js": {
+      "offset": 3689984,
+      "size": 197,
+      "hash": "062f256fb29a7bf91793a014b9c3f1f9cf2dc6b12e40a8a2ebba88a630ae16a0"
+    },
+    "browser/lib/entry/dashboardApp.js": {
+      "offset": 3691008,
+      "size": 108,
+      "hash": "209962c6eaeef11629f226d6a2ab33ec7a2480754242b6e19590a9e6eb71d126"
+    },
+    "browser/lib/entry/mcp.js": {
+      "offset": 3692032,
+      "size": 442,
+      "hash": "cc87dc0020cb41caebbf04f50e42bc7835b033a6d80e9c3f0a3d0b3dbdf341c7"
+    },
+    "browser/lib/entry/oopBrowserDownload.js": {
+      "offset": 3693056,
+      "size": 120,
+      "hash": "87567cdbd67dd2f50bb232d47d3784701ece7c81e39c0287bb7d1b466b68cf06"
+    },
+    "browser/lib/package.js": {
+      "offset": 3694080,
+      "size": 2112,
+      "hash": "9f938e1d44a0dd231b1660ca62f7dae964859b79cbdc370b8542c5d375ca3c05"
+    },
+    "browser/lib/server/chromium/appIcon.png": {
+      "offset": 3697152,
+      "size": 16565,
+      "hash": "6ba994f05c5cf18e22d9b6bef9898fbdec6ad4d4d77f5187d0609cb42d72d01e"
+    },
+    "browser/lib/server/electron/loader.js": {
+      "offset": 3714560,
+      "size": 6393,
+      "hash": "c6351f89d57460fd107b96dc19ff80c9fd91753550e1ece0794316de8a77a8ee"
+    },
+    "browser/lib/serverRegistry.js": {
+      "offset": 3721728,
+      "size": 56998,
+      "hash": "30a1501ac66a52c43f34c56b2068b53080169b0936d922ce516824b2ebd05f74"
+    },
+    "browser/lib/serverRegistry.js.LICENSE": {
+      "offset": 3779584,
+      "size": 2982,
+      "hash": "3098a6efcbc11752cbdf6075fa65480f5470f78c8d981fab9c0796dc9a41cefe"
+    },
+    "browser/lib/utilsBundle.js": {
+      "offset": 3783168,
+      "size": 3379213,
+      "hash": "2038e1ac4b79c0586367024c17adc7cbe1a06acc74c98578eaee9ef8e54b94c6"
+    },
+    "browser/lib/utilsBundle.js.LICENSE": {
+      "offset": 7163392,
+      "size": 109791,
+      "hash": "028005f9a80aa21866d959a6feca478bdf4d3563e773641196dcfc84917aef4f"
+    },
+    "browser/lib/webp_codec.LICENSE": {
+      "offset": 7273984,
+      "size": 8841,
+      "hash": "995c7ee35aceb7666829b7a501ca89c0864e12b493c1174b155774ab1e03d831"
+    },
+    "browser/lib/webp_codec.wasm": {
+      "offset": 7283712,
+      "size": 565369,
+      "hash": "164cd9583a3e4d081f767d3b41ff0a730443dc7535fcc5caff83561463384b79"
+    },
+    "browser/lib/xdg-open": {
+      "offset": 7849984,
+      "size": 32416,
+      "hash": "7d759d54f0d4ce1beeb34ee62c587985b5042374e8de237b0dcb8cd47aa698cf"
+    },
+    "browser/package.json": {
+      "offset": 7883264,
+      "size": 876,
+      "hash": "c3cc0e3f4ceb2608406d2a0905599093eded1edf75c8b7072a06e836533392d8"
+    },
+    "creator/creator-form.mjs": {
+      "offset": 7884800,
+      "size": 17789,
+      "hash": "888c69bcc94d13367765cd13e3e74c64c69b3a281fe2f9015a1376aabd7cf8db"
+    },
+    "creator/creator-receipt.mjs": {
+      "offset": 7903232,
+      "size": 8246,
+      "hash": "e3578ff334907acf5c38985cc475765e4de6c45e1aced973210d9d8bf68a1e80"
+    },
+    "creator/creator-session.mjs": {
+      "offset": 7912448,
+      "size": 4739,
+      "hash": "4f4483df9dc2f8ad516f2b7f76a19905e839f90e81b894d93be2f4d11d6e0ebf"
+    },
+    "creator/creator.mjs": {
+      "offset": 7918080,
+      "size": 4264,
+      "hash": "64b21c1ba6f0afff0400f153729105f6b78e60d1886191921f865ef331713daa"
+    },
+    "factory/__init__.py": {
+      "offset": 7923200,
+      "size": 48,
+      "hash": "db1d3adc539305fb9bcfe945ff8bc42fe96468d293267029e918d7fe1b1b5872"
+    },
+    "factory/accounts.py": {
+      "offset": 7924224,
+      "size": 6787,
+      "hash": "5f65a05fa4720aed8fe5e79863cc2148dd515fc21aa9270cbd9ba416a7be60b1"
+    },
+    "factory/agents.py": {
+      "offset": 7931904,
+      "size": 5992,
+      "hash": "b3c747a03b20675860225ca922ab9b0a25d31a22ed2d2169690a9d66cce68456"
+    },
+    "factory/control.py": {
+      "offset": 7938560,
+      "size": 7792,
+      "hash": "3ea1425bdf5fb594e4bb4b31ff950cd478ae463251b632f798d0a28b748e491f"
+    },
+    "factory/creator.py": {
+      "offset": 7947264,
+      "size": 2723,
+      "hash": "3e39ebcbedaf672cd4b84f096d95363f30836f2773930e3ca3cb92f63eed7719"
+    },
+    "factory/engine.py": {
+      "offset": 7950848,
+      "size": 15149,
+      "hash": "5077bc233498193400c8e31bab879237790cab31f03eb8c10369d870da0acfb7"
+    },
+    "factory/graph.py": {
+      "offset": 7966720,
+      "size": 17527,
+      "hash": "c461b79cf7feed99b4594193e169619c649cb54a7934cdef609e7f6f7693078b"
+    },
+    "factory/media.py": {
+      "offset": 7985152,
+      "size": 6942,
+      "hash": "91ff3d025a24165d1057cc3cec14d0c9bcc79a74873acf80f3c4b6cac0339c19"
+    },
+    "factory/prompts/editor.txt": {
+      "offset": 7992832,
+      "size": 265,
+      "hash": "f6988eda307cd90d7a9f5b755f802090276af52618c10b6d6172847d236ce4cc"
+    },
+    "factory/prompts/producer.txt": {
+      "offset": 7993856,
+      "size": 343,
+      "hash": "91738b74d8a270bc579c36c3ea87c7719781c6bbf6a5a2a1f3a4e00175a37f02"
+    },
+    "factory/prompts/writer.txt": {
+      "offset": 7994880,
+      "size": 658,
+      "hash": "ea83c16822bb36edb4e98003b82896b38b7a49d3edfec4ffecb24d0cee30b8c3"
+    },
+    "factory/publishing.py": {
+      "offset": 7996416,
+      "size": 21103,
+      "hash": "043ebdca4cf477448121e700ce9731f54ef578eda9fab5013cbbf95a5bdc7e6a"
+    },
+    "factory/server.py": {
+      "offset": 8018432,
+      "size": 9996,
+      "hash": "6fd7f0a3dd1fc9b965511ff49475168ea8b699d0572899e6ec4f70bdae520ca3"
+    },
+    "factory/studio.py": {
+      "offset": 8029184,
+      "size": 13071,
+      "hash": "6919b09ca53f4ab7a9447a2019cf1346fd632f15c4191fb38a5852dce494034f"
+    },
+    "factory/voice.py": {
+      "offset": 8043008,
+      "size": 8226,
+      "hash": "75a40b886fcb37860bcee67b5ebfb0dd6fa8e4148b10134b044d9cd6a1bd8fd1"
+    },
+    "factory/writing.py": {
+      "offset": 8052224,
+      "size": 5447,
+      "hash": "cd939a5637adbe10d6239262e08b62174881696d6df1a9000c0a2ec20ff24853"
+    },
+    "icon.svg": {
+      "offset": 8058368,
+      "size": 479,
+      "hash": "83c876d5699a1e66701900c85eae5d0665e666b1c526a97ce47ddd75dd8d1ca7"
+    },
+    "render.mjs": {
+      "offset": 8059392,
+      "size": 4430,
+      "hash": "d25b7abc970553be4877c7b5af1e491de6d79fd5cceab927bfaa275757a46f76"
+    },
+    "speak.py": {
+      "offset": 8064512,
+      "size": 875,
+      "hash": "37d464ac0cc2669db5338af2c1a8a20a7e53852125f78acedb0220780c451275"
+    },
+    "studio.js": {
+      "offset": 8066048,
+      "size": 795721,
+      "hash": "2a1596d0d0b5e847794754da0e388bb1667001de19a732beed7bb5f799cba766"
+    },
+    "voices.lock": {
+      "offset": 8862720,
+      "size": 1266,
+      "hash": "3e3799636b23adc8360466968d1978de98a901281f5599f18a5baea271f1dae2"
+    },
+    "web/app.css": {
+      "offset": 8864768,
+      "size": 52819,
+      "hash": "20783b80c5ecfd483d3439ba27e3e290bf00d789813e84e9f99f79d3a7a4bdba"
+    },
+    "web/app.js": {
+      "offset": 8918528,
+      "size": 627856,
+      "hash": "b62e6f6a5f5bf9dc69d538de9b167918fb796d6c097109bc7d8539bab1fb5cf5"
+    },
+    "web/index.html": {
+      "offset": 9547264,
+      "size": 467,
+      "hash": "f6f4e27613c187cdc547a42c887918eadae561a888a862bc593a1a7904ccdd8f"
+    },
+    "worker.py": {
+      "offset": 9548288,
+      "size": 2229,
+      "hash": "81e7dd29dec9b216acb9d22ad088795a2abe092027d424e308dd550f52c5be07"
+    }
+  },
+  "sha256": "573ae8445e539d7f8600ca161c46e44b11219541728d160979bd878895c2b383"
+}
